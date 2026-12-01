@@ -70,8 +70,16 @@ inquiry or listing.
 | Listing ID and URL | MLS vessel ID and the listing page URL supplied with the inquiry. |
 | Vessel name, make, model, year | Values from the associated MLS listing. Choose **Manufacturer** for the make and **Model** separately. |
 | Stock number and HIN | The listing’s stock number and hull identification number, when present. Stock number is separate from the MLS vessel ID. |
+| Display length | Choose **Display length (feet)** or **Display length (meters)** from the associated MLS listing. |
+| Asking price | Choose **Asking price (listing currency)** for the listing’s asking amount. |
+| Price currency | Choose **Price currency** to send the currency code: `USD`, `EUR`, `CAD`, or `GBP`. |
 | Lead source | Set a constant such as `yachtr.com`. Automatic campaign or UTM attribution is not included. |
 | Submission reference | Form submission ID and form ID, useful for tracing inquiries and handling repeat requests. |
+
+Listing values for length and asking price are sent as JSON numbers. Map
+**Price currency** alongside **Asking price (listing currency)** so your receiving
+service can interpret the amount correctly. The price stays in the listing’s
+currency, without currency conversion.
 
 Need a field that isn’t listed? Contact support to request additional mapping
 support for listing data. Additional fields may be supported if the data is
@@ -102,6 +110,10 @@ For each outgoing field, enter the destination field name and choose its source:
 | `AdditionalComments` | Lead field | Message |
 | `Make` | Vessel field | Manufacturer |
 | `StockNumber` | Vessel field | Stock number |
+| `LengthFeet` | Vessel field | Display length (feet) |
+| `LengthMeters` | Vessel field | Display length (meters) |
+| `AskingPrice` | Vessel field | Asking price (listing currency) |
+| `PriceCurrency` | Vessel field | Price currency |
 | `LeadSource` | Constant value | `yachtr.com` |
 | `LeadMedium` | Null | JSON `null` |
 
@@ -131,6 +143,10 @@ sends the text `"null"` instead.
       "Model": "Cruiser 40",
       "Year": 2026,
       "StockNumber": "STK-1042",
+      "LengthFeet": 40,
+      "LengthMeters": 12.192,
+      "AskingPrice": 250000,
+      "PriceCurrency": "USD",
       "ReferringURL": "https://example.com/listings/2859072",
       "LeadSource": "yachtr.com",
       "LeadMedium": null,
