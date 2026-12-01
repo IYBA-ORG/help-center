@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.4](https://github.com/IYBA-ORG/help-center/compare/v1.0.3...v1.0.4) (2026-12-01)
+
+
+### Documentation
+
+* **yachtbroker:** document length and price mapping fields ([b2a1e31](https://github.com/IYBA-ORG/help-center/commit/b2a1e31965e1df16ab457fa6c3bebd696e66394b))
+* **yachtbroker:** update receipt time and optional field handling ([d686faa](https://github.com/IYBA-ORG/help-center/commit/d686faa11ceb97fac9da575e4351320d303e4634))
+
 ## [1.0.3](https://github.com/IYBA-ORG/help-center/compare/v1.0.2...v1.0.3) (2026-11-13)
 
 
