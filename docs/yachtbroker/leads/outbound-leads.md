@@ -47,7 +47,7 @@ Ask your CRM or integration partner for these details:
 | --- | --- |
 | Receiving URL | A public HTTPS URL that accepts POST requests containing JSON, without a redirect. Use a test endpoint if available. |
 | Authentication | A Bearer token, or an API key/token and its exact header name, such as `x-auth-token`. These credentials are for the receiving endpoint. |
-| Field requirements | Exact destination field names, required fields, accepted values, and any fields that must contain JSON `null`. Agree how the listing and inquiry will be stored alongside the contact. |
+| Field requirements | Exact destination field names, required fields, accepted values, and how the receiver handles JSON `null` for optional mapped fields with no value. Agree how the listing and inquiry will be stored alongside the contact. |
 | Success response | The HTTP status codes that mean acceptance, such as 200, 201, or 202. The endpoint must respond within your configured timeout, up to 30 seconds. |
 | Network access | If the endpoint restricts traffic, share **Connection details for allowlisting** from the settings page, including source IPs, DNS names, provider, region, and whether addresses are static or rotating. |
 | CRM behavior | Agree who receives inquiries, how existing contacts and repeat requests are handled, which records or tasks are created, and who investigates downstream failures. |
@@ -74,7 +74,8 @@ inquiry or listing.
 | Asking price | Choose **Asking price (listing currency)** for the listing’s asking amount. |
 | Price currency | Choose **Price currency** to send the currency code: `USD`, `EUR`, `CAD`, or `GBP`. |
 | Lead source | Set a constant such as `yachtr.com`. Automatic campaign or UTM attribution is not included. |
-| Submission reference | Form submission ID and form ID, useful for tracing inquiries and handling repeat requests. |
+| Submission reference | Choose **Gravity Forms entry ID** for the original submission reference and **Form ID** for its source form. These IDs are sent as JSON numbers. |
+| Receipt time | Choose **Received at (UTC)** for the time MLS first saved the inquiry, sent as an ISO 8601 UTC timestamp such as `2026-11-23T14:00:00Z`. |
 
 Listing values for length and asking price are sent as JSON numbers. Map
 **Price currency** alongside **Asking price (listing currency)** so your receiving
@@ -108,6 +109,8 @@ For each outgoing field, enter the destination field name and choose its source:
 | --- | --- | --- |
 | `EmailAddress` | Lead field | Email |
 | `AdditionalComments` | Lead field | Message |
+| `inquiry_id` | Lead field | Gravity Forms entry ID |
+| `received_at` | Lead field | Received at (UTC) |
 | `Make` | Vessel field | Manufacturer |
 | `StockNumber` | Vessel field | Stock number |
 | `LengthFeet` | Vessel field | Display length (feet) |
@@ -117,10 +120,16 @@ For each outgoing field, enter the destination field name and choose its source:
 | `LeadSource` | Constant value | `yachtr.com` |
 | `LeadMedium` | Null | JSON `null` |
 
-A fallback supplies fixed text when a source is empty. If you select
-**Require a value before sending** and neither a value nor a fallback is
-available, delivery stops before sending. An optional field without a value is
-omitted.
+The Gravity Forms entry ID and receipt time stay the same across delayed delivery
+and retries. Receipt time records when MLS first saved the inquiry.
+
+A fallback supplies fixed text when a source is missing, `null`, empty, or only
+whitespace. If you select **Require a value before sending** and neither a value
+nor a fallback is available, delivery stops before sending.
+
+An optional mapped field without a value or fallback is included as JSON `null`,
+for example `"PhoneNumber": null`. This applies to existing saved mappings as well
+as new ones. Fields without a mapping are not sent.
 
 Choose **Null** to include a field with JSON `null`. Typing `null` into a constant
 sends the text `"null"` instead.
@@ -129,13 +138,14 @@ sends the text `"null"` instead.
 
     This example uses synthetic data and illustrative destination field names;
     it is not a required CRM schema. Listing details reflect MLS values when
-    delivery is prepared.
+    delivery is prepared. Here, `PhoneNumber` is optional and has no value or
+    fallback, so it is sent as JSON `null`.
 
     ```json
     {
       "FullName": "Alex Morgan",
       "EmailAddress": "alex@example.com",
-      "PhoneNumber": "+1 202-555-0142",
+      "PhoneNumber": null,
       "AdditionalComments": "I would like more information about this vessel.",
       "ListingId": 2859072,
       "VesselName": "Sea Breeze",
@@ -150,7 +160,8 @@ sends the text `"null"` instead.
       "ReferringURL": "https://example.com/listings/2859072",
       "LeadSource": "yachtr.com",
       "LeadMedium": null,
-      "SubmissionId": 14419,
+      "inquiry_id": 14419,
+      "received_at": "2026-11-23T14:00:00Z",
       "FormId": 1
     }
     ```
